@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Tirar Foto</title>
+</head>
+<body>
+
+<video id="video" autoplay playsinline></video><br><br>
+<button onclick="tirarFoto()">📸 Tirar Foto</button>
+
+<canvas id="canvas" style="display:none;"></canvas>
+
+<script>
+async function iniciarCamera() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "environment" }
+    });
+    document.getElementById("video").srcObject = stream;
+  } catch (e) {
+    alert("Erro ao acessar a câmera: " + e.message);
+  }
+}
+
+function tirarFoto() {
+  const video = document.getElementById("video");
+  const canvas = document.getElementById("canvas");
+
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(video, 0, 0);
+
+  const base64 = canvas.toDataURL("image/jpeg");
+
+  fetch("https://script.google.com/macros/s/AKfycbwtYj4Q_akV6trBUhVs7y0SsNNypEcJsk4XLJ4NqBSrqn3uEinHkeeKiCPcytMVT2mPrg/exec", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ image: base64 })
+  })
+  .then(r => r.text())
+  .then(msg => alert(msg))
+  .catch(err => alert("Erro ao enviar: " + err));
+}
+
+iniciarCamera();
+</script>
+
+</body>
+</html>
